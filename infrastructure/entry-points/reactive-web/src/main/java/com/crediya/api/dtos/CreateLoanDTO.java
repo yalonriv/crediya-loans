@@ -7,6 +7,8 @@ public record CreateLoanDTO(
         Double amount,
         LocalDate deadLine,
         Long loanTypeId,
-        String status
+        String status,
+        String name,
+        Double interesRate
 ) {
 }

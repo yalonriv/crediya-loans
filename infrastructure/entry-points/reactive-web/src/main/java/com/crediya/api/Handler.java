@@ -1,17 +1,16 @@
 package com.crediya.api;
 
 import com.crediya.api.dtos.CreateLoanDTO;
-import com.crediya.api.dtos.EditLoanDTO;
-import com.crediya.api.dtos.ErrorResponse; // ← Solo este import de ErrorResponse
+import com.crediya.api.dtos.ErrorResponse;
 import com.crediya.api.mapper.LoanDTOMapper;
 import com.crediya.api.user.UserClient;
 import com.crediya.model.exceptions.ClientNotFoundException;
 import com.crediya.model.exceptions.DomainException;
 import com.crediya.model.exceptions.LoanTypeNotFoundException;
 import com.crediya.model.loan.Loan;
+import com.crediya.usecase.listloanapplication.ListLoanApplicationUseCase;
 import com.crediya.usecase.loan.LoanUseCase;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.boot.actuate.endpoint.annotation.WriteOperation;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
@@ -26,13 +25,15 @@ public class Handler {
     private final LoanUseCase loanUseCase;
     private final LoanDTOMapper loanMapper;
     private final UserClient userClient;
+    private final ListLoanApplicationUseCase listLoanApplicationUseCase;
 
     public Handler(LoanUseCase loanUseCase,
                    LoanDTOMapper loanMapper,
-                   UserClient userClient) {
+                   UserClient userClient, ListLoanApplicationUseCase listLoanApplicationUseCase) {
         this.loanUseCase = loanUseCase;
         this.loanMapper = loanMapper;
         this.userClient = userClient;
+        this.listLoanApplicationUseCase = listLoanApplicationUseCase;
     }
 
     // Crear préstamo
@@ -50,8 +51,6 @@ public class Handler {
                         )
                 )
                 .flatMap(tuple -> {
-                    var loanType = tuple.getT1(); //no necesario
-                    var exists = tuple.getT2();
                     var dto = tuple.getT3();
 
                     Loan loan = loanMapper.toModel(dto);
@@ -59,6 +58,15 @@ public class Handler {
                 })
                 .flatMap(loan -> ServerResponse.ok().bodyValue(loan))
                 .onErrorResume(this::handleError);
+    }
+
+    public Mono<ServerResponse> getAllLoansApplications(ServerRequest request) {
+        return listLoanApplicationUseCase.listLoanApplications()
+                .collectList()
+                .map(loanMapper::toResponseList)
+                .flatMap(list -> ServerResponse.ok()
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .bodyValue(list));
     }
 
     private Mono<ServerResponse> handleError(Throwable error) {

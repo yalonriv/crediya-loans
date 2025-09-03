@@ -62,6 +62,12 @@ public class RouterRest {
             }
             """)}))}))})
     public RouterFunction<ServerResponse> routerFunction() {
-        return RouterFunctions.route().POST("/loan", handler::createLoan).build();
+        return RouterFunctions.route()
+                .POST("/loan", handler::createLoan)
+                .GET("/loan", handler::getAllLoansApplications)
+                .build();
     }
+
+
+
 }

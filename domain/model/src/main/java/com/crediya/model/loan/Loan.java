@@ -19,4 +19,6 @@ public class Loan {
     private LocalDate deadLine;
     private Long loanTypeId;
     private StatusEnum status;
+    private String name;
+    private Double interesRate;
 }

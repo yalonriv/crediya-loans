@@ -11,6 +11,17 @@ spring:
       path: "/h2"
   profiles:
     include: null
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:8080/.well-known/jwks.json
+
+logging:
+  level:
+    org.springframework.security.oauth2.jwt: DEBUG
+
+
 management:
   endpoints:
     web:
@@ -44,3 +55,6 @@ springdoc:
   swagger-ui:
     enabled: true
     path: /swagger-ui.html
+
+
+

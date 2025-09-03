@@ -25,6 +25,8 @@ public class LoanEntity {
     @Column("loan_type_id")
     private Long loanTypeId;
     private String status;
+    private String name;
+    private double interesRate;
 
     public StatusEnum getStatusAsEnum() {
         return StatusEnum.fromString(this.status).block();
